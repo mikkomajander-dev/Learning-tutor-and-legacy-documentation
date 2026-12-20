@@ -89,4 +89,4 @@ When using company-enabled **Gemini** models through GitHub Copilot (no API keys
 ## Deeper Learning
 
 - [Developing and Maintaining the Framework](./learning/01-developing-and-maintaining-the-framework.md) — Phases 0–4 rollout, ongoing maintenance cadence, and tuning Copilot customizations safely
-- [Day-to-Day Use Case Examples](./learning/02-use-case-examples.md) — 8 copy-pasteable recipes across VS Code and GitHub.com
+- [Day-to-Day Use Case Examples](./learning/02-use-case-examples.md) — 9 copy-pasteable recipes across VS Code and GitHub.com

@@ -7,5 +7,5 @@ This folder sits intentionally **outside** `governance/`, `policies/`, `controls
 ## Guides
 
 - [`01-developing-and-maintaining-the-framework.md`](./01-developing-and-maintaining-the-framework.md) — Step-by-step framework development (Phases 0–4), ongoing maintenance cadence, and meta-governance for tuning Copilot instructions, skills, and agents
-- [`02-use-case-examples.md`](./02-use-case-examples.md) — Quick selector table and 8 copy-pasteable day-to-day use case recipes across VS Code and GitHub.com
+- [`02-use-case-examples.md`](./02-use-case-examples.md) — Quick selector table and 9 copy-pasteable day-to-day use case recipes across VS Code and GitHub.com
 - [`../COPILOT-PLAYBOOK.md`](../COPILOT-PLAYBOOK.md) — Compact operational cheat sheet and ready-to-paste Copilot Space instructions

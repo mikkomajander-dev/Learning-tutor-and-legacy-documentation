@@ -1,11 +1,12 @@
 # Day-to-Day Use Case Examples (Copy-Paste Recipes)
 
-Practical recipes showing **which Copilot surface, agent, skill, and prompt** to use for the eight most common tasks in this IAM Governance repository.
+Practical recipes showing **which Copilot surface, agent, skill, and prompt** to use for the nine most common tasks (starting with the end-to-end Tier-1-First Sprint) in this IAM Governance repository.
 
 ## Quick Selector Table
 
 | What I Want to Do | Surface & Mode | Skill / Agent | Suggested Gemini Tier |
 | --- | --- | --- | --- |
+| **0. Establish Tier 1 first (Start Here)** | VS Code + GitHub PR | `/reconcile-legacy` → `IAM Architect` → `IAM Auditor` | Deep Reasoning |
 | 1. Draft a new Tier 1 principle | VS Code — Plan / Ask | `/draft-governance-principle` | Balanced / Reasoning |
 | 2. Red-team before steering group | VS Code — Chat | `IAM Auditor` → `IAM Architect` | Deep Reasoning |
 | 3. Build a Tier 2–4 vertical slice | VS Code — Plan / Ask | `/cascade-principle` | Balanced / Reasoning |
@@ -14,6 +15,30 @@ Practical recipes showing **which Copilot surface, agent, skill, and prompt** to
 | 6. Prepare for external audit | VS Code — Chat | `/trace-audit` + `IAM Auditor` | Deep Reasoning |
 | 7. Delegate backlog via GitHub | GitHub.com — Issues & PRs | Cloud Agent + PR Review | Managed / Org Default |
 | 8. Stakeholder self-service Q&A | GitHub.com — Spaces | `IAM Governance Coach` Space | Fast (lookup) / Reasoning (synthesis) |
+
+---
+
+## Use Case 0 (Start Here): Establish Tier 1 First (Frameworks, Peer References & Legacy)
+
+- **Goal:** Establish and gain executive sign-off on `governance/01-iam-governance-model.md` (`IAM-PRN-XX`) grounded in regulatory drivers (**ISO/IEC 27001, NIS2, DORA, GDPR**), peer enterprise policies (`references/`), and durable facts from existing docs (`legacy/`) *before* writing any Tier 2–4 documents.
+- **Setup:** Private work repo in VS Code → GitHub Copilot Chat (Deep-reasoning Gemini model) combining `references/`, `legacy/`, `/reconcile-legacy`, `IAM Architect`, `/draft-governance-principle`, and `IAM Auditor`.
+- **5-Step Sequence & Copy-Paste Prompts:**
+  1. *Load read-only inputs:* Add short peer-policy summaries (policy name, owner, exact labels, IAM constraints) to `references/`, and Markdown/text exports of existing IAM policies/instructions to `legacy/`.
+  2. *Harvest org-specific keepers only:*
+     ```text
+     /reconcile-legacy keepers-only
+     ```
+  3. *Tailor Tier 1 (`IAM Architect`):*
+     ```text
+     Propose a Change Plan to update governance/01-iam-governance-model.md using the confirmed keepers above and peer policies in references/. Resolve known [TBD: ...] items, add a concise Related Enterprise Governance subsection referencing peer policies without copying their rules, and flag any missing strategic principle we should add via /draft-governance-principle.
+     ```
+  4. *Red-team specifically for Tier 1 sign-off (`IAM Auditor` — avoiding false Tier 2–4 blockers):*
+     ```text
+     Red-team governance/01-iam-governance-model.md for Tier 1 executive sign-off against references/, legacy/, and ISO/IEC 27001 / NIS2 / DORA / GDPR strategic drivers. Treat missing Tier 2-4 downstream artifacts as intentionally deferred (do not flag as blockers).
+     ```
+  5. *Remediate & prepare executive hand-off to Tier 2:* Switch to `IAM Architect` with an explicit action verb to resolve approved findings (e.g., *"Propose a Change Plan to resolve `AUD-02` and `AUD-05`..."*), run `/reconcile-legacy` (read-only) for a 1-page Transition Impact Summary, merge via PR for formal approval (optional tag `v1.0-tier1`), and *then* open your first **`Cascade IAM Principle`** GitHub Issues for Tier 2.
+- **What Happens:** Produces a clean, technology-agnostic, org-grounded Tier 1 Governance Model plus a leadership transition summary proving no org-specific commitment was dropped—without polluting Tier 1 with legacy phrasing or premature Tier 2–4 work.
+- **Coach Tip:** Explicitly instructing `IAM Auditor` to treat missing Tiers 2–4 as intentionally deferred prevents false blockers (like `AUD-01`) while keeping the audit laser-focused on Tier 1 executive readiness.
 
 ---
 
