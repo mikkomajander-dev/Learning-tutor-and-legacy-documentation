@@ -21,6 +21,7 @@ Each lower tier explicitly traces upward to its parent IDs (`Traces to: IAM-PRN-
 - [`processes/`](./processes/README.md) — Tier 4: Operational workflows and RACI (`IAM-PRC-XX`)
 - [`.github/copilot-instructions.md`](./.github/copilot-instructions.md) — Always-on repository instructions for GitHub Copilot
 - [`.github/instructions/`](./.github/instructions/) — Tier-specific path-scoped instructions (`applyTo:` globs) for VS Code and Copilot PR Review
+- [`.github/skills/`](./.github/skills/) — Reusable `/slash` workflow skills (`SKILL.md`) for drafting, cascading, and tracing IAM artifacts
 
 ## Copilot Mastery Roadmap
 
@@ -28,6 +29,6 @@ Each lower tier explicitly traces upward to its parent IDs (`Traces to: IAM-PRN-
 | :---: | --- | --- | --- |
 | [x] | **1. Foundation & Global Context** | `.github/copilot-instructions.md` + structured repo layout | 4-tier hierarchy, ID prefixes, RFC 2119 & anti-hallucination guardrails |
 | [x] | **2. Tier-Specific Guardrails** | `.github/instructions/*.instructions.md` with `applyTo:` globs + PR review rules | Distinct authoring & review rules per tier without bloating global context |
-| [ ] | **3. Drafting & Traceability Workflows** | `.github/prompts/*.prompt.md` + Chat modes + context anchoring | Reusable `/slash` prompts for drafting, decomposing, and tracing IDs |
+| [x] | **3. Drafting & Traceability Workflows** | `.github/skills/*/SKILL.md` (Agent Skills `/slash` commands) + Chat modes + context anchoring | Reusable `/slash` skills for drafting, cascading, and tracing IDs + Tier 1 Governance Model draft |
 | [ ] | **4. Specialized Personas & Quality Gates** | `.github/agents/*.agent.md` | Custom agents: read-only IAM Auditor vs. IAM Architect |
 | [ ] | **5. Team Scale on GitHub.com** | Copilot Spaces, PR Review automation, Issue-to-PR Cloud Agent | Collaborative governance reviews and self-service stakeholder Q&A |
