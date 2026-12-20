@@ -1,0 +1,1340 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IAM Governance-as-Code with GitHub Copilot — Interactive Blueprint</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #dce3ec;
+      --text: #0f172a;
+      --muted: #475569;
+      --primary: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --primary-border: #bfdbfe;
+      --accent: #0f766e;
+      --accent-soft: #f0fdfa;
+      --accent-border: #99f6e4;
+      --warn: #b45309;
+      --warn-soft: #fffbeb;
+      --warn-border: #fde68a;
+      --danger: #b91c1c;
+      --danger-soft: #fef2f2;
+      --danger-border: #fecaca;
+      --purple: #6d28d9;
+      --purple-soft: #f5f3ff;
+      --purple-border: #ddd6fe;
+      --code-bg: #0f172a;
+      --code-text: #e2e8f0;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 8px 24px rgba(15, 23, 42, 0.04);
+      --radius: 14px;
+    }
+
+    html[data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-alt: #162032;
+      --border: #253349;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #60a5fa;
+      --primary-soft: #172554;
+      --primary-border: #1e40af;
+      --accent: #2dd4bf;
+      --accent-soft: #132a29;
+      --accent-border: #115e59;
+      --warn: #fbbf24;
+      --warn-soft: #2a1e07;
+      --warn-border: #92400e;
+      --danger: #f87171;
+      --danger-soft: #2c1215;
+      --danger-border: #991b1b;
+      --purple: #c4b5fd;
+      --purple-soft: #231942;
+      --purple-border: #5b21b6;
+      --code-bg: #070b14;
+      --code-text: #e2e8f0;
+      --shadow: 0 1px 3px rgba(0, 0, 0, 0.35), 0 10px 28px rgba(0, 0, 0, 0.25);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      font-size: 14px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .progress-track {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: var(--border);
+      z-index: 40;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 12.5%;
+      background: var(--primary);
+      transition: width 0.25s ease;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 3px;
+      z-index: 30;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 14px;
+    }
+    .brand-dot {
+      width: 10px; height: 10px;
+      border-radius: 999px;
+      background: var(--primary);
+      display: inline-block;
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    button, select {
+      font: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 11px;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    button:hover, select:hover { border-color: var(--primary); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    button.primary {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+    html[data-theme="dark"] button.primary { color: #0b1120; }
+    .counter {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      min-width: 48px;
+      text-align: center;
+    }
+
+    main {
+      flex: 1;
+      width: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 24px 20px 44px;
+    }
+
+    .slide {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 28px 32px;
+      animation: fadeIn 0.2s ease;
+    }
+    .slide.active { display: block; }
+    body.overview-mode .slide {
+      display: block;
+      margin-bottom: 24px;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .eyebrow {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--primary);
+      margin-bottom: 6px;
+    }
+    h1 {
+      font-size: clamp(24px, 3.2vw, 34px);
+      line-height: 1.18;
+      margin: 0 0 10px;
+      letter-spacing: -0.02em;
+    }
+    h2 {
+      font-size: clamp(20px, 2.4vw, 26px);
+      line-height: 1.24;
+      margin: 0 0 8px;
+      letter-spacing: -0.015em;
+    }
+    h3 {
+      font-size: 15px;
+      margin: 0 0 6px;
+    }
+    .lead {
+      color: var(--muted);
+      font-size: 15px;
+      margin: 0 0 20px;
+      max-width: 820px;
+    }
+
+    .grid { display: grid; gap: 14px; }
+    .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+    @media (max-width: 900px) {
+      .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .explorer { grid-template-columns: 1fr !important; }
+      .slide { padding: 20px 18px; }
+    }
+    @media (max-width: 600px) {
+      .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 15px 16px;
+      min-width: 0;
+    }
+    .card.tint-blue { background: var(--primary-soft); border-color: var(--primary-border); }
+    .card.tint-teal { background: var(--accent-soft); border-color: var(--accent-border); }
+    .card.tint-amber { background: var(--warn-soft); border-color: var(--warn-border); }
+    .card.tint-red { background: var(--danger-soft); border-color: var(--danger-border); }
+    .card.tint-purple { background: var(--purple-soft); border-color: var(--purple-border); }
+
+    .stat-num {
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--primary);
+      line-height: 1.1;
+      margin-bottom: 4px;
+    }
+    .stat-label { font-size: 12px; font-weight: 700; }
+    .stat-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    .badge {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      margin-right: 4px;
+      margin-bottom: 4px;
+    }
+    .badge.blue { background: var(--primary-soft); border-color: var(--primary-border); color: var(--primary); }
+    .badge.teal { background: var(--accent-soft); border-color: var(--accent-border); color: var(--accent); }
+    .badge.amber { background: var(--warn-soft); border-color: var(--warn-border); color: var(--warn); }
+    .badge.red { background: var(--danger-soft); border-color: var(--danger-border); color: var(--danger); }
+    .badge.purple { background: var(--purple-soft); border-color: var(--purple-border); color: var(--purple); }
+
+    .cascade-layout {
+      display: grid;
+      grid-template-columns: 230px minmax(0, 1fr) 230px;
+      gap: 16px;
+      align-items: center;
+      margin-top: 12px;
+    }
+    @media (max-width: 920px) {
+      .cascade-layout { grid-template-columns: 1fr; }
+    }
+    .tier-box {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 16px;
+      background: var(--surface-alt);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .tier-arrow {
+      text-align: center;
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 12px;
+      padding: 3px 0;
+    }
+
+    code, .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+    }
+    .inline-code {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 1px 5px;
+      border-radius: 5px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+    }
+
+    .explorer {
+      display: grid;
+      grid-template-columns: 340px minmax(0, 1fr);
+      gap: 16px;
+      margin-top: 10px;
+    }
+    .tree {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .tree-item {
+      text-align: left;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text);
+      padding: 6px 9px;
+      border-radius: 7px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+    }
+    .tree-item:hover { background: var(--surface); border-color: var(--border); }
+    .tree-item.selected {
+      background: var(--primary-soft);
+      border-color: var(--primary-border);
+      color: var(--primary);
+      font-weight: 700;
+    }
+    .tree-item.indent { padding-left: 24px; }
+    .tree-tag {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .detail-panel {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .detail-label {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+
+    ul.clean { margin: 6px 0 0; padding-left: 18px; }
+    ul.clean li { margin-bottom: 5px; }
+
+    .step-row {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+      margin: 10px 0 16px;
+    }
+    @media (max-width: 900px) { .step-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 560px) { .step-row { grid-template-columns: 1fr; } }
+    .step-card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 12px;
+    }
+    .step-num {
+      display: inline-flex;
+      width: 24px; height: 24px;
+      border-radius: 999px;
+      background: var(--primary);
+      color: #ffffff;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    html[data-theme="dark"] .step-num { color: #0b1120; }
+
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 14px;
+    }
+    .filter-pill.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+    html[data-theme="dark"] .filter-pill.active { color: #0b1120; }
+
+    .prompt-card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .prompt-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    pre.prompt-box {
+      margin: 0;
+      background: var(--code-bg);
+      color: var(--code-text);
+      padding: 11px 12px;
+      border-radius: 9px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      line-height: 1.48;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    table.data-table th, table.data-table td {
+      text-align: left;
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    table.data-table th {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+    .table-wrap { overflow-x: auto; }
+
+    .slide-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-top: 22px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .callout {
+      border-left: 4px solid var(--primary);
+      background: var(--primary-soft);
+      padding: 11px 14px;
+      border-radius: 0 10px 10px 0;
+      font-size: 13px;
+      margin-top: 14px;
+    }
+    .callout.amber { border-left-color: var(--warn); background: var(--warn-soft); }
+
+    @media print {
+      .topbar, .progress-track, .slide-footer button, .filter-bar, .copy-btn { display: none !important; }
+      body { background: #fff; color: #000; }
+      main { max-width: none; padding: 0; }
+      .slide { display: block !important; box-shadow: none; page-break-after: always; border: 1px solid #cbd5e1; margin-bottom: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span>IAM Governance-as-Code &amp; GitHub Copilot</span>
+    </div>
+    <div class="controls">
+      <button id="prevBtn" type="button">← Prev</button>
+      <span class="counter" id="slideCounter">1 / 8</span>
+      <button id="nextBtn" type="button" class="primary">Next →</button>
+      <select id="slideSelect" aria-label="Jump to slide"></select>
+      <button id="overviewBtn" type="button">All Slides</button>
+      <button id="themeBtn" type="button">Dark Mode</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- SLIDE 1 -->
+    <section class="slide active" data-title="1. Executive Overview">
+      <div class="eyebrow">Blueprint Walkthrough · Offline Deck</div>
+      <h1>IAM Governance-as-Code with GitHub Copilot</h1>
+      <p class="lead">
+        A Docs-as-Code repository blueprint for establishing an enduring enterprise <strong>IAM Governance Model</strong>, cascading it cleanly into policies, controls, and processes, and collaborating safely across <strong>VS Code</strong> and <strong>GitHub.com</strong>.
+      </p>
+
+      <div class="grid grid-4" style="margin-bottom: 18px;">
+        <div class="card tint-blue">
+          <div class="stat-num">4</div>
+          <div class="stat-label">Governance Tiers</div>
+          <div class="stat-sub"><code>IAM-PRN</code> → <code>POL</code> → <code>CTL</code> → <code>PRC</code></div>
+        </div>
+        <div class="card tint-teal">
+          <div class="stat-num">6</div>
+          <div class="stat-label">Copilot Layers</div>
+          <div class="stat-sub">Instructions, skills, agents, PR gates &amp; Spaces</div>
+        </div>
+        <div class="card tint-purple">
+          <div class="stat-num">4</div>
+          <div class="stat-label">Slash Skills &amp; 2 Agents</div>
+          <div class="stat-sub">Least-privilege Auditor vs. Architect</div>
+        </div>
+        <div class="card tint-amber">
+          <div class="stat-num">2</div>
+          <div class="stat-label">Read-Only Guardrails</div>
+          <div class="stat-sub"><code>references/</code> &amp; quarantined <code>legacy/</code></div>
+        </div>
+      </div>
+
+      <div class="grid grid-2">
+        <div class="card">
+          <h3>Regulatory &amp; Standards Drivers</h3>
+          <p style="margin: 4px 0 10px; color: var(--muted);">Strategic drivers in Tier 1; clause/article mappings strictly in Tier 3 (no guessed citations).</p>
+          <div>
+            <span class="badge blue">ISO/IEC 27001</span>
+            <span class="badge blue">EU NIS2 Directive</span>
+            <span class="badge blue">EU DORA</span>
+            <span class="badge blue">GDPR</span>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Why Docs-as-Code + Context Engineering?</h3>
+          <ul class="clean">
+            <li><strong>Folder boundaries + ID prefixes</strong> turn Markdown into a traceable graph Copilot can audit.</li>
+            <li><strong>Separation of concerns</strong> keeps Tier 1 free of vendors, SLAs, and ticket workflows.</li>
+            <li><strong>Anti-hallucination rules</strong> force <span class="inline-code">[TBD: ...]</span> instead of invented org facts.</li>
+            <li><strong>Zero vendor lock-in:</strong> works natively with Gemini models inside GitHub Copilot.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="slide-footer">
+        <span>Use <strong>← / →</strong> arrow keys or the top bar to navigate</span>
+        <span>Slide 1 of 8</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 2 -->
+    <section class="slide" data-title="2. 4-Tier Cascade & Boundaries">
+      <div class="eyebrow">Information Architecture</div>
+      <h2>The 4-Tier Cascade &amp; Read-Only Boundaries</h2>
+      <p class="lead">
+        Normative IAM documents flow downward with mandatory upward <span class="inline-code">Traces to:</span> links. External peer policies and existing legacy docs sit outside the cascade in <strong>read-only</strong> folders.
+      </p>
+
+      <div class="cascade-layout">
+        <div class="card tint-teal">
+          <span class="badge teal">READ-ONLY</span>
+          <h3 style="margin-top:6px;"><code>references/</code></h3>
+          <p style="margin: 4px 0 8px; color: var(--muted); font-size: 13px;">Peer enterprise policies owned by other functions.</p>
+          <ul class="clean" style="font-size: 12px;">
+            <li>Data Governance Policy (retention)</li>
+            <li>Information Classification Instruction</li>
+            <li>Third-Party Risk Policy</li>
+            <li><strong>Rule:</strong> Reference &amp; inherit — never copy-paste or edit.</li>
+          </ul>
+        </div>
+
+        <div>
+          <div class="tier-box" style="border-color: var(--primary-border); background: var(--primary-soft);">
+            <div>
+              <strong style="color: var(--primary);">Tier 1 · <code>governance/</code></strong><br />
+              <span style="color: var(--muted); font-size: 13px;">Mandate, governance bodies, strategic principles (human + non-human)</span>
+            </div>
+            <span class="badge blue">IAM-PRN-XX</span>
+          </div>
+          <div class="tier-arrow">↓ &nbsp; <code>Traces to: IAM-PRN-XX</code></div>
+          <div class="tier-box">
+            <div>
+              <strong>Tier 2 · <code>policies/</code></strong><br />
+              <span style="color: var(--muted); font-size: 13px;">Binding vendor-neutral policy rules, owner, exception authority</span>
+            </div>
+            <span class="badge">IAM-POL-XX</span>
+          </div>
+          <div class="tier-arrow">↓ &nbsp; <code>Traces to: IAM-POL-XX</code></div>
+          <div class="tier-box">
+            <div>
+              <strong>Tier 3 · <code>controls/</code></strong><br />
+              <span style="color: var(--muted); font-size: 13px;">Testable objectives, audit evidence, ISO/NIS2/DORA/GDPR mapping</span>
+            </div>
+            <span class="badge">IAM-CTL-XX</span>
+          </div>
+          <div class="tier-arrow">↓ &nbsp; <code>Traces to: IAM-CTL-XX</code></div>
+          <div class="tier-box">
+            <div>
+              <strong>Tier 4 · <code>processes/</code></strong><br />
+              <span style="color: var(--muted); font-size: 13px;">Triggers, Mermaid workflow, single-<code>A</code> RACI, SLAs &amp; escalation</span>
+            </div>
+            <span class="badge">IAM-PRC-XX</span>
+          </div>
+        </div>
+
+        <div class="card tint-amber">
+          <span class="badge amber">QUARANTINED</span>
+          <h3 style="margin-top:6px;"><code>legacy/</code></h3>
+          <p style="margin: 4px 0 8px; color: var(--muted); font-size: 13px;">Exported as-is existing IAM policies, controls &amp; instructions.</p>
+          <ul class="clean" style="font-size: 12px;">
+            <li>Historical baseline ONLY</li>
+            <li>NOT target standards</li>
+            <li>Do not imitate wording</li>
+            <li><strong>Rule:</strong> Use <code>/reconcile-legacy</code> to harvest keepers &amp; map 4R gaps.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="callout">
+        <strong>Non-normative zone:</strong> <span class="inline-code">learning/</span> (guides &amp; this deck) and <span class="inline-code">COPILOT-PLAYBOOK.md</span> live outside the 4 tiers so training material never pollutes traceability audits.
+      </div>
+
+      <div class="slide-footer">
+        <span>Key principle: Never leak lower-tier details (vendors, SLAs, clause numbers) upward into Tier 1</span>
+        <span>Slide 2 of 8</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 3 -->
+    <section class="slide" data-title="3. Interactive Repo Explorer">
+      <div class="eyebrow">Repository Map</div>
+      <h2>Interactive Repository Explorer</h2>
+      <p class="lead">Click any file or folder in the tree to see what it contains, where Copilot activates it, and how your team uses or maintains it.</p>
+
+      <div class="explorer">
+        <div class="tree" id="repoTree"></div>
+        <div class="detail-panel" id="repoDetail"></div>
+      </div>
+
+      <div class="slide-footer">
+        <span>Tip: Copy <code>.github/</code>, tier folders, <code>references/</code>, <code>legacy/</code>, and <code>learning/</code> into your private work repo</span>
+        <span>Slide 3 of 8</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 4 -->
+    <section class="slide" data-title="4. Copilot Customization Stack">
+      <div class="eyebrow">How GitHub Copilot Reads This Repo</div>
+      <h2>The 6-Layer Copilot Customization Stack</h2>
+      <p class="lead">Each layer has one clear job — keeping global context lean (~68 lines) while giving Copilot exact templates, workflows, and permissions at the right moment.</p>
+
+      <div class="grid grid-3">
+        <div class="card tint-blue">
+          <span class="badge blue">Layer 1 · Always-On</span>
+          <h3>Global Instructions</h3>
+          <p class="mono" style="margin:2px 0 8px; color: var(--muted);">.github/copilot-instructions.md</p>
+          <p style="margin:0; font-size:13px;">Universal guardrails loaded on every chat and PR review: 4-tier hierarchy, ID prefixes, RFC 2119, regulatory anchors, <span class="inline-code">references/</span> &amp; <span class="inline-code">legacy/</span> boundaries, and <span class="inline-code">[TBD: ...]</span> discipline.</p>
+        </div>
+
+        <div class="card tint-blue">
+          <span class="badge blue">Layer 2 · Path-Scoped</span>
+          <h3>Tier Instructions</h3>
+          <p class="mono" style="margin:2px 0 8px; color: var(--muted);">.github/instructions/*.instructions.md</p>
+          <p style="margin:0; font-size:13px;">Triggered automatically via <span class="inline-code">applyTo:</span> globs (<span class="inline-code">governance/**</span>, <span class="inline-code">policies/**</span>, <span class="inline-code">controls/**</span>, <span class="inline-code">processes/**</span>). <strong>Stacks</strong> with Layer 1 in VS Code and GitHub.com PR Review.</p>
+        </div>
+
+        <div class="card tint-purple">
+          <span class="badge purple">Layer 3 · On-Demand</span>
+          <h3>Agent Skills (<code>/slash</code>)</h3>
+          <p class="mono" style="margin:2px 0 8px; color: var(--muted);">.github/skills/&lt;name&gt;/SKILL.md</p>
+          <p style="margin:0; font-size:13px;">Reusable multi-step playbooks invoked as <span class="inline-code">/slash</span> commands in VS Code, Copilot CLI, and Cloud Agent. Replaces deprecated Local <span class="inline-code">*.prompt.md</span> files (Feb 2027 removal).</p>
+        </div>
+
+        <div class="card tint-purple">
+          <span class="badge purple">Layer 4 · Role-Scoped</span>
+          <h3>Custom Agents</h3>
+          <p class="mono" style="margin:2px 0 8px; color: var(--muted);">.github/agents/*.agent.md</p>
+          <p style="margin:0; font-size:13px;">Selectable personas in the Agent dropdown with least-privilege <span class="inline-code">tools:</span> arrays. Physically enforces Segregation of Duties between auditing and editing.</p>
+        </div>
+
+        <div class="card tint-teal">
+          <span class="badge teal">Layer 5 · GitHub.com Flow</span>
+          <h3>Issue &amp; PR Templates</h3>
+          <p class="mono" style="margin:2px 0 8px; color: var(--muted);">.github/ISSUE_TEMPLATE/ &amp; pull_request_template.md</p>
+          <p style="margin:0; font-size:13px;">Structured intake forms for teammates or <strong>Copilot Cloud Agent</strong>, paired with a PR quality gate checklist alongside automated Copilot PR Code Review.</p>
+        </div>
+
+        <div class="card tint-teal">
+          <span class="badge teal">Layer 6 · Stakeholder Q&amp;A</span>
+          <h3>GitHub Copilot Space</h3>
+          <p class="mono" style="margin:2px 0 8px; color: var(--muted);">github.com/copilot/spaces</p>
+          <p style="margin:0; font-size:13px;">Shareable <em>IAM Governance Coach</em> grounded in this repo (+ peer policy files). Non-technical stakeholders self-serve cited answers with honest <span class="inline-code">[Gap]</span> &amp; <span class="inline-code">[TBD: ...]</span> flags.</p>
+        </div>
+      </div>
+
+      <div class="callout amber">
+        <strong>Where <span class="inline-code">applyTo:</span> activates:</strong> VS Code Chat/Agent, GitHub.com Copilot PR Code Review, and Copilot Cloud Agent. Plain GitHub.com Chat does <em>not</em> auto-apply path-scoped globs — use a <strong>Copilot Space</strong> for web Q&amp;A.
+      </div>
+
+      <div class="slide-footer">
+        <span>Verify loaded rules in VS Code by expanding “Completed X steps...” / “Used X references”</span>
+        <span>Slide 4 of 8</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 5 -->
+    <section class="slide" data-title="5. Skills & Custom Agents">
+      <div class="eyebrow">Least Privilege &amp; Reusable Workflows</div>
+      <h2>Custom Agents &amp; Slash Skills</h2>
+      <p class="lead">We apply our own IAM principles — <strong>Least Privilege (<code>IAM-PRN-02</code>)</strong> and <strong>Segregation of Duties (<code>IAM-PRN-03</code>)</strong> — directly to AI tool permissions.</p>
+
+      <div class="grid grid-2" style="margin-bottom: 16px;">
+        <div class="card tint-red">
+          <span class="badge red">Read-Only · 2nd / 3rd Line</span>
+          <h3><code>IAM Auditor</code> (<code>iam-auditor.agent.md</code>)</h3>
+          <p class="mono" style="margin:2px 0 8px; color: var(--muted);">tools: ['read', 'search'] &nbsp;·&nbsp; NO edit / NO shell</p>
+          <ul class="clean" style="font-size:13px;">
+            <li>Physically blocked from modifying repository files.</li>
+            <li>5 lenses: Tier Discipline, Traceability, Auditability (normative prose), Regulatory/Threat Blind Spots, Citation Integrity.</li>
+            <li>Outputs: Executive Verdict, Prioritized Findings table (<span class="inline-code">AUD-XX</span>), Challenge Questions, separate <span class="inline-code">[TBD: ...]</span> list.</li>
+          </ul>
+        </div>
+        <div class="card tint-blue">
+          <span class="badge blue">Authoring · 1st Line</span>
+          <h3><code>IAM Architect</code> (<code>iam-architect.agent.md</code>)</h3>
+          <p class="mono" style="margin:2px 0 8px; color: var(--muted);">tools: ['read', 'search', 'edit'] &nbsp;·&nbsp; NO shell</p>
+          <ul class="clean" style="font-size:13px;">
+            <li>Presents a <strong>4-column Change Plan</strong> and waits for confirmation before multi-file edits or resolving audit findings.</li>
+            <li>Updates inline <span class="inline-code">[TBD: ...]</span> occurrences, tier <span class="inline-code">README.md</span> indexes, and the Open Decisions Register in one pass.</li>
+            <li>Runs a pre-completion check for RFC 2119, human + non-human scope, and zero Tier 1 leakage.</li>
+          </ul>
+        </div>
+      </div>
+
+      <h3>Four Reusable Agent Skills (<code>.github/skills/*/SKILL.md</code>)</h3>
+      <div class="grid grid-4">
+        <div class="card">
+          <span class="badge amber">Manual</span>
+          <h3 style="font-size:13px;"><code>/draft-governance-principle</code></h3>
+          <p style="margin:0; font-size:12px; color:var(--muted);">Drafts/refines an <code>IAM-PRN-XX</code> with all 5 template sections &amp; human + non-human scope.</p>
+        </div>
+        <div class="card">
+          <span class="badge amber">Manual</span>
+          <h3 style="font-size:13px;"><code>/cascade-principle</code></h3>
+          <p style="margin:0; font-size:12px; color:var(--muted);">Produces a Blueprint table &amp; linked Tier 2–4 drafts for any <code>IAM-PRN-XX</code>.</p>
+        </div>
+        <div class="card">
+          <span class="badge teal">Manual + Auto</span>
+          <h3 style="font-size:13px;"><code>/trace-audit</code></h3>
+          <p style="margin:0; font-size:12px; color:var(--muted);">Read-only matrix, orphan/broken-ID/leakage findings, and repo-wide <code>[TBD: ...]</code> register.</p>
+        </div>
+        <div class="card">
+          <span class="badge amber">Manual</span>
+          <h3 style="font-size:13px;"><code>/reconcile-legacy</code></h3>
+          <p style="margin:0; font-size:12px; color:var(--muted);">Supports <code>keepers-only</code>, full 4R Disposition Matrix, and prioritized transition backlog.</p>
+        </div>
+      </div>
+
+      <div class="callout">
+        <strong>Anti-persona-bleed rule:</strong> When switching from <code>IAM Auditor</code> to <code>IAM Architect</code> in the same chat, always include an <strong>explicit action verb</strong> (e.g., <em>"Propose a Change Plan to fix AUD-04..."</em>) — or open a fresh chat and paste only approved finding rows.
+      </div>
+
+      <div class="slide-footer">
+        <span>Manual skills set <code>disable-model-invocation: true</code> so multi-file workflows never trigger accidentally</span>
+        <span>Slide 5 of 8</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 6 -->
+    <section class="slide" data-title="6. Tier-1-First & Legacy">
+      <div class="eyebrow">Recommended Execution Strategy</div>
+      <h2>Tier-1-First Sprint &amp; 4R Legacy Reconciliation</h2>
+      <p class="lead">Avoid generating 18 downstream files too early or copying messy legacy phrasing into Tier 1. Stabilize <strong>governance/</strong> first using a target-first, legacy-reconciled approach.</p>
+
+      <div class="step-row">
+        <div class="step-card">
+          <div class="step-num">1</div>
+          <h3 style="font-size:13px;">Load Inputs</h3>
+          <p style="margin:0; font-size:12px; color:var(--muted);">Add peer policy summaries to <code>references/</code> and exported as-is docs to <code>legacy/</code>.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">2</div>
+          <h3 style="font-size:13px;">Harvest Keepers</h3>
+          <p style="margin:0; font-size:12px; color:var(--muted);">Run <code>/reconcile-legacy keepers-only</code> for real roles, committees, scope &amp; constraints.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">3</div>
+          <h3 style="font-size:13px;">Tailor &amp; Resolve TBDs</h3>
+          <p style="margin:0; font-size:12px; color:var(--muted);">Use <code>IAM Architect</code> to update all <code>[TBD: ...]</code> occurrences &amp; add peer-policy refs.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">4</div>
+          <h3 style="font-size:13px;">Tier-1 Red-Team</h3>
+          <p style="margin:0; font-size:12px; color:var(--muted);">Run <code>IAM Auditor</code> telling it Tiers 2–4 are intentionally deferred (no false blockers).</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">5</div>
+          <h3 style="font-size:13px;">Approve &amp; Cascade</h3>
+          <p style="margin:0; font-size:12px; color:var(--muted);">Run <code>/reconcile-legacy</code> summary, merge PR (tag <code>v1.0-tier1</code>), then cascade Tier 2–4.</p>
+        </div>
+      </div>
+
+      <h3 style="margin-bottom:8px;">The 4R Legacy Disposition Model</h3>
+      <div class="grid grid-4" style="margin-bottom:14px;">
+        <div class="card tint-teal">
+          <span class="badge teal">Retain &amp; Re-tier</span>
+          <p style="margin:6px 0 0; font-size:12px;">Good org-specific rule in the wrong doc → move to right tier with <code>Traces to:</code> ID.</p>
+        </div>
+        <div class="card tint-blue">
+          <span class="badge blue">Refactor / Upgrade</span>
+          <p style="margin:6px 0 0; font-size:12px;">Right intent, weak wording or missing scope → rewrite via <code>IAM Architect</code>.</p>
+        </div>
+        <div class="card tint-amber">
+          <span class="badge amber">Retire / Deprecate</span>
+          <p style="margin:6px 0 0; font-size:12px;">Outdated, redundant, or conflicts with Tier 1 → log for formal sunsetting.</p>
+        </div>
+        <div class="card tint-red">
+          <span class="badge red">Net-New Gap</span>
+          <p style="margin:6px 0 0; font-size:12px;">Required by Tier 1 (e.g., AI agents, DORA TPRM) but missing in <code>legacy/</code> → open Issue.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Pairing Gemini Models Inside GitHub Copilot</h3>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Task</th><th>Suggested Model Tier</th><th>Why</th></tr></thead>
+            <tbody>
+              <tr><td>Formatting, tables, Mermaid diagrams, quick Space lookups</td><td>Fast / Flash-class Gemini</td><td>Low latency and cost for structured outputs</td></tr>
+              <tr><td><code>/draft-governance-principle</code>, <code>/cascade-principle</code></td><td>Balanced / Reasoning Gemini</td><td>Strong adherence to templates &amp; ID lineage</td></tr>
+              <tr><td><code>IAM Auditor</code>, <code>/trace-audit</code>, <code>/reconcile-legacy</code>, peer-policy impact</td><td>Deep-reasoning Gemini</td><td>Best cross-tier synthesis &amp; subtle ambiguity detection</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="slide-footer">
+        <span>Tip: At work, optionally pin an org-approved reasoning Gemini model ID in <code>iam-auditor.agent.md</code></span>
+        <span>Slide 6 of 8</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 7 -->
+    <section class="slide" data-title="7. Example Prompts Library">
+      <div class="eyebrow">Ready-to-Use Recipes</div>
+      <h2>Interactive Example Prompts Library</h2>
+      <p class="lead">Filter by workflow stage and click <strong>Copy</strong> to paste directly into VS Code Copilot Chat or your GitHub Copilot Space.</p>
+
+      <div class="filter-bar" id="promptFilters"></div>
+      <div class="grid grid-2" id="promptGrid"></div>
+
+      <div class="slide-footer">
+        <span>Full expanded recipes (setup, expected output &amp; coach tips) live in <code>learning/02-use-case-examples.md</code></span>
+        <span>Slide 7 of 8</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 8 -->
+    <section class="slide" data-title="8. Team Scale & Maintenance">
+      <div class="eyebrow">Operating Model &amp; Sustainability</div>
+      <h2>Team Scale, Maintenance Cadence &amp; Rollout Checklist</h2>
+      <p class="lead">Keep the governance model trustworthy long after launch by combining GitHub PR gates, periodic sweeps, and regression-tested Copilot rules.</p>
+
+      <div class="card" style="margin-bottom:14px;">
+        <h3>Ongoing Maintenance Cadence</h3>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Cadence</th><th>Trigger / Activity</th><th>Primary Copilot Tool</th><th>Output</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Every PR</strong></td><td>Any tier change or new doc</td><td>Copilot PR Review + PR checklist</td><td>Automated tier gate, RFC 2119 &amp; citation check</td></tr>
+              <tr><td><strong>Monthly / Quarterly</strong></td><td>Integrity sweep &amp; backlog</td><td><code>/trace-audit</code> + <code>IAM Auditor</code></td><td>Traceability matrix, new Issues, closed TBDs</td></tr>
+              <tr><td><strong>Peer Policy Change</strong></td><td>Data Gov / Classification update</td><td>Update <code>references/</code> → <code>IAM Auditor</code> → <code>IAM Architect</code></td><td>Consistent inheritance refs, zero duplication</td></tr>
+              <tr><td><strong>Annual / Major Event</strong></td><td>Regulation, M&amp;A, AI agents</td><td><code>IAM Auditor</code> + <code>/draft-governance-principle</code></td><td>Version-bumped Tier 1 &amp; updated transition list</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="grid grid-2">
+        <div class="card tint-blue">
+          <h3>Meta-Governance: Tuning <code>.github/</code></h3>
+          <ul class="clean" style="font-size:13px;">
+            <li>Keep <code>copilot-instructions.md</code> lean (~60–80 lines); put tier rules in <code>.github/instructions/</code>.</li>
+            <li>Never duplicate global rules in path-scoped files (Copilot unions them).</li>
+            <li><strong>Regression-test edits</strong> with a poisoned draft (vendor + SLA + vague word + fake article + missing trace).</li>
+            <li>Fix real ambiguities in governance docs; narrow instructions only if noisy on non-normative prose.</li>
+          </ul>
+        </div>
+
+        <div class="card tint-teal">
+          <h3>Safe Rollout Checklist for Work</h3>
+          <ul class="clean" style="font-size:13px;">
+            <li>☐ Port blueprint into a <strong>private work repository</strong> before adding real policies/legacy docs.</li>
+            <li>☐ Enable branch protection + <code>CODEOWNERS</code> requiring human approval on <code>governance/</code>, <code>policies/</code>, and <code>.github/</code>.</li>
+            <li>☐ Enable automatic <strong>Copilot Code Review</strong> on PRs.</li>
+            <li>☐ Publish shared <strong>IAM Governance Coach</strong> Space on <code>github.com/copilot/spaces</code> (attach peer policies too).</li>
+            <li>☐ Direct stakeholders to GitHub Issue Forms instead of emailed Word docs.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="callout">
+        <strong>Where to go deeper:</strong> Read <span class="inline-code">COPILOT-PLAYBOOK.md</span>, <span class="inline-code">learning/01-developing-and-maintaining-the-framework.md</span>, and <span class="inline-code">learning/02-use-case-examples.md</span> in the repository.
+      </div>
+
+      <div class="slide-footer">
+        <span>End of deck · Press <strong>Home</strong> to return to Slide 1 or <strong>All Slides</strong> to print/export PDF</span>
+        <span>Slide 8 of 8</span>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const repoNodes = [
+        {
+          path: ".github/copilot-instructions.md",
+          tag: "Global",
+          indent: false,
+          badge: "Layer 1 · Always-On",
+          purpose: "Lean (68-line) universal rulebook defining the 4-tier hierarchy, ID prefixes, RFC 2119 normative keywords, ISO/IEC 27001 / NIS2 / DORA / GDPR alignment, read-only references/ and legacy/ boundaries, and anti-hallucination [TBD: ...] rules.",
+          activates: "VS Code Chat/Agent, GitHub.com Copilot PR Review, and Copilot Cloud Agent on every request in this repository.",
+          how: "Edit via PR when a rule applies to ALL tiers. Keep under ~80 lines and run a poisoned-draft smoke test after every change."
+        },
+        {
+          path: ".github/instructions/",
+          tag: "4 files",
+          indent: true,
+          badge: "Layer 2 · Path-Scoped",
+          purpose: "Contains governance.instructions.md, policies.instructions.md, controls.instructions.md, and processes.instructions.md with applyTo: globs. Enforces each tier's exact template and PR review gate.",
+          activates: "Stacks with global instructions whenever editing or reviewing matching paths in VS Code, Copilot PR Review, or Cloud Agent.",
+          how: "Never duplicate global rules here. Add new templates or tighten noisy rules (e.g., normative-only vague-word checks) per tier."
+        },
+        {
+          path: ".github/skills/",
+          tag: "4 skills",
+          indent: true,
+          badge: "Layer 3 · /slash Skills",
+          purpose: "Holds Agent Skills (SKILL.md): draft-governance-principle, cascade-principle, trace-audit, and reconcile-legacy. Replaces deprecated Local *.prompt.md files (removed Feb 2027).",
+          activates: "VS Code Copilot harness (/ slash menu), Copilot CLI, and Cloud Agent. Manual skills set disable-model-invocation: true.",
+          how: "Type / in Copilot Chat to invoke. Create a new folder <skill-name>/SKILL.md with matching YAML name whenever a multi-step task repeats."
+        },
+        {
+          path: ".github/agents/",
+          tag: "2 agents",
+          indent: true,
+          badge: "Layer 4 · Personas",
+          purpose: "Defines IAM Auditor (read-only: read + search) and IAM Architect (authoring: read + search + edit; no shell). Applies Least Privilege and Segregation of Duties to AI tools.",
+          activates: "Selectable from the VS Code Agent dropdown and supported in Copilot Cloud Agent.",
+          how: "Red-team with IAM Auditor, then switch to IAM Architect with an explicit action verb. Optionally pin org-approved Gemini model IDs at work."
+        },
+        {
+          path: ".github/ISSUE_TEMPLATE/",
+          tag: "2 YAML forms",
+          indent: true,
+          badge: "Layer 5 · Intake",
+          purpose: "Structured GitHub Issue Forms: cascade-principle.yml (turn Tier 1 gaps into Tier 2-4 PRs) and governance-change.yml (audit fixes & confirmed [TBD: ...] decisions with audit trail).",
+          activates: "GitHub.com -> Issues -> New issue.",
+          how: "Use to defer downstream work cleanly while stabilizing Tier 1. Assign to teammates or Copilot Cloud Agent to open compliant draft PRs."
+        },
+        {
+          path: ".github/pull_request_template.md",
+          tag: "PR gate",
+          indent: true,
+          badge: "Layer 5 · Review",
+          purpose: "Standardizes PR summaries with tier checkboxes, traceability IDs, quality-gate checklist, and open [TBD: ...] items requiring reviewer input.",
+          activates: "Auto-populates every new Pull Request on GitHub.com.",
+          how: "Pair with automated Copilot PR Review and branch protection / CODEOWNERS requiring human sign-off on governance/ and policies/."
+        },
+        {
+          path: "governance/",
+          tag: "Tier 1",
+          indent: false,
+          badge: "IAM-PRN-XX",
+          purpose: "Core IAM Governance Model (01-iam-governance-model.md): mandate, human + non-human identity landscape, Three Lines of Defense, 6 strategic principles, exception philosophy, and Open Decisions Register.",
+          activates: "Matched by governance.instructions.md (applyTo: \"governance/**\").",
+          how: "Stabilize first! Zero vendor names, workflows, SLAs, or clause numbers allowed. Resolve [TBD: ...] items with IAM Architect."
+        },
+        {
+          path: "policies/",
+          tag: "Tier 2",
+          indent: false,
+          badge: "IAM-POL-XX",
+          purpose: "Binding, vendor-neutral policy rules translating Tier 1 principles into mandatory obligations with owner and time-bound exception rules.",
+          activates: "Matched by policies.instructions.md (applyTo: \"policies/**\").",
+          how: "Must include Traces to: IAM-PRN-XX. Populate one vertical slice at a time via /cascade-principle or Cascade IAM Principle Issues."
+        },
+        {
+          path: "controls/",
+          tag: "Tier 3",
+          indent: false,
+          badge: "IAM-CTL-XX",
+          purpose: "Measurable, auditable control requirements, expected audit evidence, verification method/frequency, and ISO/IEC 27001 / NIS2 / DORA / GDPR mapping table.",
+          activates: "Matched by controls.instructions.md (applyTo: \"controls/**\").",
+          how: "Must include Traces to: IAM-POL-XX and use [TBD: verify clause/article] instead of guessed legal references."
+        },
+        {
+          path: "processes/",
+          tag: "Tier 4",
+          indent: false,
+          badge: "IAM-PRC-XX",
+          purpose: "Operational workflows with triggers, inputs/outputs, Mermaid flow diagrams, RACI matrices (exactly one A per row), and SLA/escalation paths.",
+          activates: "Matched by processes.instructions.md (applyTo: \"processes/**\").",
+          how: "Must include Traces to: IAM-CTL-XX (and/or IAM-POL-XX). Update continuously as tooling and operating teams evolve."
+        },
+        {
+          path: "references/",
+          tag: "Read-Only",
+          indent: false,
+          badge: "Peer Policies",
+          purpose: "Concise summaries of authoritative peer enterprise policies owned by other functions (Data Governance, Information Classification, Third-Party Risk).",
+          activates: "Read as context by Copilot agents, /reconcile-legacy, and your Copilot Space.",
+          how: "Reference and inherit by name/section — never copy-paste full rules or let IAM Architect edit this folder."
+        },
+        {
+          path: "legacy/",
+          tag: "Quarantine",
+          indent: false,
+          badge: "As-Is Baseline",
+          purpose: "Exported Markdown/text versions of existing (as-is) IAM policies, instructions, controls, and processes kept strictly separated from target tiers.",
+          activates: "Read only by /reconcile-legacy (and explicitly ignored as target standards by global rules).",
+          how: "Drop sanitized/approved exports here, run /reconcile-legacy keepers-only then full /reconcile-legacy, and shrink over time as items migrate."
+        },
+        {
+          path: "learning/",
+          tag: "Non-normative",
+          indent: false,
+          badge: "Training Hub",
+          purpose: "Contains 01-developing-and-maintaining-the-framework.md, 02-use-case-examples.md (9 recipes), and this offline presentation.html deck.",
+          activates: "Excluded from normative governance tiers so it never pollutes /trace-audit.",
+          how: "Share with new colleagues and stakeholders onboarding onto the IAM Governance-as-Code workflow."
+        },
+        {
+          path: "COPILOT-PLAYBOOK.md",
+          tag: "Playbook",
+          indent: false,
+          badge: "Quick Reference",
+          purpose: "Day-to-day cheat sheet: 6-layer stack table, VS Code governance loop, ready-to-paste Copilot Space instructions, Cloud Agent flow, and Gemini model pairing.",
+          activates: "Human reference (also safe to attach to your Copilot Space).",
+          how: "Use the included Instructions block verbatim when creating the IAM Governance Coach Space on github.com/copilot/spaces."
+        }
+      ];
+
+      const prompts = [
+        {
+          category: "Tier 1 & TBDs",
+          title: "Resolve Confirmed [TBD: ...] Decisions",
+          meta: "VS Code · Agent: IAM Architect · Deep/Balanced Gemini",
+          text: `Propose a Change Plan to resolve the following stakeholder decisions in governance/01-iam-governance-model.md and governance/README.md:
+- [TBD: Governance Body] = <Confirmed Committee Name>
+- [TBD: IAM Governance Owner] = <Confirmed Role>
+- [TBD: Annual / Trigger-Based Cadence] = Annual, plus upon major regulatory or organizational change
+
+Update all inline occurrences and update the Open Decisions Register accordingly. Leave all other [TBD: ...] placeholders untouched.`
+        },
+        {
+          category: "Tier 1 & TBDs",
+          title: "Draft a New Tier 1 Principle",
+          meta: "VS Code · Ask / Plan · Skill: /draft-governance-principle",
+          text: `/draft-governance-principle Delegated authority and lifecycle governance for AI agents acting on behalf of human or service identities. Leave unconfirmed org roles as [TBD: ...].`
+        },
+        {
+          category: "Audit & Red-Team",
+          title: "Red-Team Specifically for Tier 1 Sign-Off",
+          meta: "VS Code · Agent: IAM Auditor (read-only) · Deep Reasoning",
+          text: `Red-team governance/01-iam-governance-model.md for Tier 1 executive sign-off against references/, legacy/, and ISO/IEC 27001 / NIS2 / DORA / GDPR strategic drivers. Treat missing Tier 2-4 downstream artifacts as intentionally deferred (do not flag as blockers).`
+        },
+        {
+          category: "Audit & Red-Team",
+          title: "Remediate Approved Audit Findings",
+          meta: "VS Code · Agent: IAM Architect (action verb prevents bleed)",
+          text: `Propose a Change Plan to fix AUD-02 and AUD-04 in governance/01-iam-governance-model.md. Keep numeric thresholds delegated to policies/ rather than adding them to Tier 1.`
+        },
+        {
+          category: "Audit & Red-Team",
+          title: "Cross-Tier Traceability & Integrity Audit",
+          meta: "VS Code · Skill: /trace-audit (read-only)",
+          text: `/trace-audit`
+        },
+        {
+          category: "Cascade & Peer Policies",
+          title: "Cascade One Principle Into Tiers 2–4",
+          meta: "VS Code · Plan / Ask · Skill: /cascade-principle",
+          text: `/cascade-principle IAM-PRN-05`
+        },
+        {
+          category: "Cascade & Peer Policies",
+          title: "Propagate a Peer Enterprise Policy Change",
+          meta: "VS Code · Agent: IAM Auditor -> IAM Architect",
+          text: `Compare references/data-governance-summary.md against governance/, policies/, controls/, and processes/. Identify every place that references an outdated label, contradicts the updated rule, or duplicated peer-policy text verbatim instead of inheriting it.`
+        },
+        {
+          category: "Legacy",
+          title: "Harvest Org Keepers & Build 4R Matrix",
+          meta: "VS Code · Skill: /reconcile-legacy · Long-context Gemini",
+          text: `# Step A (for Tier 1 grounding):
+/reconcile-legacy keepers-only
+
+# Step B (full 4R Disposition Matrix + transition backlog):
+/reconcile-legacy`
+        },
+        {
+          category: "GitHub & Spaces",
+          title: "Stakeholder Self-Service Q&A (Copilot Space)",
+          meta: "GitHub.com · IAM Governance Coach Space",
+          text: `Do we already have a binding policy or control for third-party privileged access? Cite exact IDs and file paths, and clearly note any [Gap] or [TBD: ...] items.`
+        }
+      ];
+
+      // Build Repo Explorer
+      const treeEl = document.getElementById("repoTree");
+      const detailEl = document.getElementById("repoDetail");
+
+      function renderDetail(node) {
+        detailEl.innerHTML = "";
+        const top = document.createElement("div");
+        const badge = document.createElement("span");
+        badge.className = "badge blue";
+        badge.textContent = node.badge;
+        const title = document.createElement("h3");
+        title.className = "mono";
+        title.style.fontSize = "16px";
+        title.style.marginTop = "6px";
+        title.textContent = node.path;
+        top.appendChild(badge);
+        top.appendChild(title);
+        detailEl.appendChild(top);
+
+        [
+          ["Purpose", node.purpose],
+          ["When & Where Copilot Uses It", node.activates],
+          ["How to Use / Maintain", node.how]
+        ].forEach(([label, text]) => {
+          const block = document.createElement("div");
+          const l = document.createElement("div");
+          l.className = "detail-label";
+          l.textContent = label;
+          const p = document.createElement("p");
+          p.style.margin = "0";
+          p.textContent = text;
+          block.appendChild(l);
+          block.appendChild(p);
+          detailEl.appendChild(block);
+        });
+      }
+
+      repoNodes.forEach((node, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "tree-item" + (node.indent ? " indent" : "") + (idx === 0 ? " selected" : "");
+        const nameSpan = document.createElement("span");
+        nameSpan.textContent = (node.indent ? "└ " : "") + node.path.replace(".github/", "");
+        const tagSpan = document.createElement("span");
+        tagSpan.className = "tree-tag";
+        tagSpan.textContent = node.tag;
+        btn.appendChild(nameSpan);
+        btn.appendChild(tagSpan);
+        btn.addEventListener("click", () => {
+          treeEl.querySelectorAll(".tree-item").forEach(b => b.classList.remove("selected"));
+          btn.classList.add("selected");
+          renderDetail(node);
+        });
+        treeEl.appendChild(btn);
+      });
+      renderDetail(repoNodes[0]);
+
+      // Build Prompt Library
+      const categories = ["All", "Tier 1 & TBDs", "Audit & Red-Team", "Cascade & Peer Policies", "Legacy", "GitHub & Spaces"];
+      const filterBar = document.getElementById("promptFilters");
+      const promptGrid = document.getElementById("promptGrid");
+      let activeCat = "All";
+
+      function copyText(text, btn) {
+        const markDone = () => {
+          const old = btn.textContent;
+          btn.textContent = "Copied!";
+          setTimeout(() => { btn.textContent = old; }, 1400);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(markDone).catch(() => fallbackCopy(text, markDone));
+        } else {
+          fallbackCopy(text, markDone);
+        }
+      }
+
+      function fallbackCopy(text, cb) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand("copy"); } catch (e) {}
+        document.body.removeChild(ta);
+        cb();
+      }
+
+      function renderPrompts() {
+        promptGrid.innerHTML = "";
+        prompts
+          .filter(p => activeCat === "All" || p.category === activeCat)
+          .forEach(p => {
+            const card = document.createElement("div");
+            card.className = "prompt-card";
+
+            const head = document.createElement("div");
+            head.className = "prompt-head";
+
+            const left = document.createElement("div");
+            const b = document.createElement("span");
+            b.className = "badge blue";
+            b.textContent = p.category;
+            const h = document.createElement("h3");
+            h.style.marginTop = "4px";
+            h.style.fontSize = "14px";
+            h.textContent = p.title;
+            const m = document.createElement("div");
+            m.style.fontSize = "12px";
+            m.style.color = "var(--muted)";
+            m.textContent = p.meta;
+            left.appendChild(b);
+            left.appendChild(h);
+            left.appendChild(m);
+
+            const copyBtn = document.createElement("button");
+            copyBtn.type = "button";
+            copyBtn.className = "copy-btn";
+            copyBtn.textContent = "Copy";
+            copyBtn.addEventListener("click", () => copyText(p.text, copyBtn));
+
+            head.appendChild(left);
+            head.appendChild(copyBtn);
+
+            const pre = document.createElement("pre");
+            pre.className = "prompt-box";
+            pre.textContent = p.text;
+
+            card.appendChild(head);
+            card.appendChild(pre);
+            promptGrid.appendChild(card);
+          });
+      }
+
+      categories.forEach(cat => {
+        const pill = document.createElement("button");
+        pill.type = "button";
+        pill.className = "filter-pill" + (cat === activeCat ? " active" : "");
+        pill.textContent = cat;
+        pill.addEventListener("click", () => {
+          activeCat = cat;
+          filterBar.querySelectorAll(".filter-pill").forEach(el => el.classList.remove("active"));
+          pill.classList.add("active");
+          renderPrompts();
+        });
+        filterBar.appendChild(pill);
+      });
+      renderPrompts();
+
+      // Slide navigation
+      const slides = Array.from(document.querySelectorAll(".slide"));
+      const prevBtn = document.getElementById("prevBtn");
+      const nextBtn = document.getElementById("nextBtn");
+      const counter = document.getElementById("slideCounter");
+      const select = document.getElementById("slideSelect");
+      const progressFill = document.getElementById("progressFill");
+      const overviewBtn = document.getElementById("overviewBtn");
+      const themeBtn = document.getElementById("themeBtn");
+      let current = 0;
+
+      slides.forEach((s, i) => {
+        const opt = document.createElement("option");
+        opt.value = String(i);
+        opt.textContent = s.dataset.title || `Slide ${i + 1}`;
+        select.appendChild(opt);
+      });
+
+      function goTo(index) {
+        current = Math.max(0, Math.min(slides.length - 1, index));
+        slides.forEach((s, i) => s.classList.toggle("active", i === current));
+        counter.textContent = `${current + 1} / ${slides.length}`;
+        select.value = String(current);
+        prevBtn.disabled = current === 0;
+        nextBtn.disabled = current === slides.length - 1;
+        progressFill.style.width = `${((current + 1) / slides.length) * 100}%`;
+        if (!document.body.classList.contains("overview-mode")) {
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+      }
+
+      prevBtn.addEventListener("click", () => goTo(current - 1));
+      nextBtn.addEventListener("click", () => goTo(current + 1));
+      select.addEventListener("change", (e) => goTo(Number(e.target.value)));
+
+      overviewBtn.addEventListener("click", () => {
+        const on = document.body.classList.toggle("overview-mode");
+        overviewBtn.textContent = on ? "Slide View" : "All Slides";
+        prevBtn.disabled = on || current === 0;
+        nextBtn.disabled = on || current === slides.length - 1;
+      });
+
+      themeBtn.addEventListener("click", () => {
+        const html = document.documentElement;
+        const next = html.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        html.setAttribute("data-theme", next);
+        themeBtn.textContent = next === "dark" ? "Light Mode" : "Dark Mode";
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (["INPUT", "TEXTAREA", "SELECT"].includes(e.target.tagName)) return;
+        if (document.body.classList.contains("overview-mode")) return;
+        if (e.key === "ArrowRight") goTo(current + 1);
+        else if (e.key === "ArrowLeft") goTo(current - 1);
+        else if (e.key === "Home") goTo(0);
+        else if (e.key === "End") goTo(slides.length - 1);
+      });
+
+      goTo(0);
+    })();
+  </script>
+</body>
+</html>

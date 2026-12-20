@@ -28,9 +28,18 @@ Practical recipes showing **which Copilot surface, agent, skill, and prompt** to
      ```text
      /reconcile-legacy keepers-only
      ```
-  3. *Tailor Tier 1 (`IAM Architect`):*
+  3. *Tailor Tier 1 & resolve confirmed `[TBD: ...]` decisions (`IAM Architect`):*
      ```text
      Propose a Change Plan to update governance/01-iam-governance-model.md using the confirmed keepers above and peer policies in references/. Resolve known [TBD: ...] items, add a concise Related Enterprise Governance subsection referencing peer policies without copying their rules, and flag any missing strategic principle we should add via /draft-governance-principle.
+     ```
+     When stakeholders confirm specific `[TBD: ...]` answers, pass them to **`IAM Architect`** rather than hand-editing (a single placeholder like `[TBD: Governance Body]` can appear in 8+ places across `governance/`):
+     ```text
+     Propose a Change Plan to resolve the following stakeholder decisions in governance/01-iam-governance-model.md and governance/README.md:
+     - [TBD: Governance Body] = <Confirmed Committee Name>
+     - [TBD: IAM Governance Owner] = <Confirmed Role>
+     - [TBD: Annual / Trigger-Based Cadence] = Annual, plus upon major regulatory or organizational change
+
+     Update all inline occurrences and update the Open Decisions Register accordingly. Leave all other [TBD: ...] placeholders untouched.
      ```
   4. *Red-team specifically for Tier 1 sign-off (`IAM Auditor` — avoiding false Tier 2–4 blockers):*
      ```text
@@ -38,7 +47,7 @@ Practical recipes showing **which Copilot surface, agent, skill, and prompt** to
      ```
   5. *Remediate & prepare executive hand-off to Tier 2:* Switch to `IAM Architect` with an explicit action verb to resolve approved findings (e.g., *"Propose a Change Plan to resolve `AUD-02` and `AUD-05`..."*), run `/reconcile-legacy` (read-only) for a 1-page Transition Impact Summary, merge via PR for formal approval (optional tag `v1.0-tier1`), and *then* open your first **`Cascade IAM Principle`** GitHub Issues for Tier 2.
 - **What Happens:** Produces a clean, technology-agnostic, org-grounded Tier 1 Governance Model plus a leadership transition summary proving no org-specific commitment was dropped—without polluting Tier 1 with legacy phrasing or premature Tier 2–4 work.
-- **Coach Tip:** Explicitly instructing `IAM Auditor` to treat missing Tiers 2–4 as intentionally deferred prevents false blockers (like `AUD-01`) while keeping the audit laser-focused on Tier 1 executive readiness.
+- **Coach Tip:** Explicitly instructing `IAM Auditor` to treat missing Tiers 2–4 as intentionally deferred prevents false blockers (like `AUD-01`). For a formal audit trail of *who* approved each `[TBD: ...]` decision and *when*, record confirmed answers in an **`IAM Governance Change / Audit Remediation`** GitHub Issue and link the PR via `Closes #...`.
 
 ---
 

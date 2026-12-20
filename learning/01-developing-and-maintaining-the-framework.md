@@ -31,7 +31,7 @@ flowchart TD
 ### Phase 2: Stabilize Tier 1 (`governance/`)
 
 1. Run **`/reconcile-legacy keepers-only`** to extract durable org-specific facts (committees, role titles, legal/entity scope, peer-policy links) from `legacy/`.
-2. Resolve the `[TBD: ...]` rows in [`governance/01-iam-governance-model.md`](../governance/01-iam-governance-model.md)'s **Open Decisions Register** with executive sponsors and governance stakeholders.
+2. Resolve the `[TBD: ...]` rows in [`governance/01-iam-governance-model.md`](../governance/01-iam-governance-model.md)'s **Open Decisions Register** with executive sponsors and governance stakeholders. Once answers are confirmed, use the **`IAM Architect` custom agent** rather than hand-editing — placeholders like `[TBD: Governance Body]` appear in 8+ places across `governance/01-iam-governance-model.md`, its Open Decisions Register, and `governance/README.md`. `IAM Architect` updates every occurrence consistently, keeps the register synchronized, and flags accidental tier leakage in stakeholder answers. *(Optional audit trail: log confirmed decisions in an **`IAM Governance Change / Audit Remediation`** GitHub Issue and link the PR via `Closes #...`.)*
 3. Select **`IAM Auditor`** from the Agent dropdown to red-team `governance/01-iam-governance-model.md` (read-only).
 4. Switch to **`IAM Architect`** with an explicit action verb (e.g., *"Propose a Change Plan to fix `AUD-04` and `AUD-06`..."*), review the Change Plan, apply approved edits, and merge via Pull Request with human sign-off.
 5. Keep Tier 1 clean and technology-agnostic — intentionally defer downstream policy/control/process gaps to Phase 3 rather than generating dozens of files at once.
