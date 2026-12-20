@@ -19,9 +19,11 @@ Each lower tier explicitly traces upward to its parent IDs (`Traces to: IAM-PRN-
 - [`policies/`](./policies/README.md) — Tier 2: Binding policy statements (`IAM-POL-XX`)
 - [`controls/`](./controls/README.md) — Tier 3: Measurable, auditable control requirements (`IAM-CTL-XX`)
 - [`processes/`](./processes/README.md) — Tier 4: Operational workflows and RACI (`IAM-PRC-XX`)
+- [`references/`](./references/README.md) — Read-only peer enterprise policies (Data Governance, Information Classification, etc.)
+- [`legacy/`](./legacy/README.md) — Quarantined read-only as-is baseline of existing IAM documents
 - [`.github/copilot-instructions.md`](./.github/copilot-instructions.md) — Always-on repository instructions for GitHub Copilot
 - [`.github/instructions/`](./.github/instructions/) — Tier-specific path-scoped instructions (`applyTo:` globs) for VS Code and Copilot PR Review
-- [`.github/skills/`](./.github/skills/) — Reusable `/slash` workflow skills (`SKILL.md`) for drafting, cascading, and tracing IAM artifacts
+- [`.github/skills/`](./.github/skills/) — Reusable `/slash` workflow skills (`SKILL.md`) for drafting, cascading, tracing, and reconciling legacy docs
 - [`.github/agents/`](./.github/agents/) — Specialized custom agents (`IAM Auditor` read-only vs. `IAM Architect` authoring)
 - [`.github/ISSUE_TEMPLATE/`](./.github/ISSUE_TEMPLATE/) & [`.github/pull_request_template.md`](./.github/pull_request_template.md) — Structured GitHub.com Issue Forms and PR quality gate checklist
 - [`COPILOT-PLAYBOOK.md`](./COPILOT-PLAYBOOK.md) — Day-to-day operating playbook, Copilot Space setup, and Gemini model pairing guide
@@ -35,3 +37,4 @@ Each lower tier explicitly traces upward to its parent IDs (`Traces to: IAM-PRN-
 | [x] | **3. Drafting & Traceability Workflows** | `.github/skills/*/SKILL.md` (Agent Skills `/slash` commands) + Chat modes + context anchoring | Reusable `/slash` skills for drafting, cascading, and tracing IDs + Tier 1 Governance Model draft |
 | [x] | **4. Specialized Personas & Quality Gates** | `.github/agents/*.agent.md` | Custom agents: read-only IAM Auditor vs. IAM Architect |
 | [x] | **5. Team Scale on GitHub.com** | Copilot Spaces, PR Review automation, Issue-to-PR Cloud Agent | Issue/PR templates, Space blueprint, and day-to-day operating playbook |
+| [x] | **Bonus: Peer Policies & Legacy Reconciliation** | Read-only context quarantine + `/reconcile-legacy` skill | `references/`, `legacy/`, and 4R Legacy Reconciliation Matrix workflow |

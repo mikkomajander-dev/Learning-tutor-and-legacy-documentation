@@ -21,6 +21,11 @@ Maintain a single, version-controlled source of truth for IAM governance using D
 - Keep `policies/` focused on *what* is mandatory, `controls/` on *how compliance is verified*, and `processes/` on *who executes each step and when*.
 - When an idea spans multiple tiers, split it into the appropriate tier artifacts and link them via IDs rather than combining them in one document.
 
+### Reference & Legacy Boundaries
+
+- **`references/` (Read-Only Peer Enterprise Policies):** Authoritative internal policies owned by other functions (e.g., Data Governance, Information Classification). Reference and inherit them by name/section; NEVER modify `references/` or duplicate their full rules verbatim.
+- **`legacy/` (Read-Only Quarantined As-Is Baseline):** Historical IAM policies, instructions, controls, and processes. NEVER treat `legacy/` as authoritative target standards, NEVER imitate its wording, and NEVER modify files in `legacy/`. Use `/reconcile-legacy` to harvest durable org-specific facts and map reconciliation gaps.
+
 ## 3. Traceability Convention
 
 - Assign every normative item a unique, zero-padded ID matching its tier prefix (`IAM-PRN-01`, `IAM-POL-01`, `IAM-CTL-01`, `IAM-PRC-01`).
