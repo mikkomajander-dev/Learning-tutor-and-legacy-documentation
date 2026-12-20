@@ -1,0 +1,43 @@
+name: IAM Governance Change / Audit Remediation
+description: "Propose a governance update, resolve an IAM Auditor finding (e.g., AUD-04), or record a stakeholder decision resolving [TBD: ...] placeholders."
+title: "[Governance] "
+labels: ["governance"]
+body:
+  - type: dropdown
+    id: change-type
+    attributes:
+      label: Change Type
+      options:
+        - Resolve IAM Auditor finding
+        - Resolve [TBD: ...] stakeholder decision
+        - Add or refine Tier 1 principle (IAM-PRN-XX)
+        - Update Tier 2-4 document
+        - Update Copilot instructions / skills / agents
+    validations:
+      required: true
+  - type: input
+    id: target-refs
+    attributes:
+      label: Target Files / IDs / Audit Finding Refs
+      description: Reference the affected file path(s), IDs, and/or audit findings.
+      placeholder: "e.g., governance/01-iam-governance-model.md — AUD-04, AUD-06"
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: Change Summary & Rationale
+      description: Describe the issue, stakeholder decision, or proposed governance change.
+      placeholder: "State clearly what should change and what should remain out of scope (e.g., keep numeric thresholds in policies/)."
+    validations:
+      required: true
+  - type: textarea
+    id: constraints
+    attributes:
+      label: Guardrails & Acceptance Criteria
+      description: Specify any constraints for the author or Copilot Cloud Agent.
+      value: |
+        - Adhere to `.github/copilot-instructions.md` and matching `.github/instructions/*.instructions.md`.
+        - Keep Tier 1 free of vendor names, workflow steps, SLA hours, and clause-level regulatory numbers.
+        - Do not resolve `[TBD: ...]` placeholders unless explicitly confirmed in this issue.
+        - Keep `governance/01-iam-governance-model.md` Open Decisions Register and relevant tier `README.md` indexes in sync.

@@ -1,0 +1,54 @@
+name: Cascade IAM Principle (Tiers 2-4)
+description: Turn a Tier 1 IAM principle into linked policy, control requirement, and operational process drafts (great for Copilot Cloud Agent delegation).
+title: "[Cascade] IAM-PRN-XX -> Downstream Tiers"
+labels: ["governance", "cascade"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use this form to cascade a Tier 1 principle from `governance/01-iam-governance-model.md` into linked Tier 2, Tier 3, and/or Tier 4 artifacts via a Pull Request.
+  - type: dropdown
+    id: source-principle
+    attributes:
+      label: Source Tier 1 Principle
+      description: Select the parent principle to cascade downward.
+      options:
+        - IAM-PRN-01 — Authoritative Identity Lifecycle
+        - IAM-PRN-02 — Least Privilege & Need-to-Know
+        - IAM-PRN-03 — Segregation of Duties & Dual Accountability
+        - IAM-PRN-04 — Strong, Risk-Proportionate Authentication
+        - IAM-PRN-05 — Elevated Oversight for Privileged & Third-Party Access
+        - IAM-PRN-06 — Continuous Assurance, Auditability & Prompt Revocation
+        - Other (specify in context below)
+    validations:
+      required: true
+  - type: checkboxes
+    id: target-tiers
+    attributes:
+      label: Target Downstream Tiers
+      description: Select which downstream tier drafts should be created in the Pull Request.
+      options:
+        - label: "Tier 2 — `policies/` (`IAM-POL-XX`)"
+          required: false
+        - label: "Tier 3 — `controls/` (`IAM-CTL-XX`)"
+          required: false
+        - label: "Tier 4 — `processes/` (`IAM-PRC-XX`)"
+          required: false
+  - type: textarea
+    id: org-context
+    attributes:
+      label: Organizational Context & Constraints
+      description: "Provide confirmed owners, thresholds, or regulatory priorities. If unknown, instruct the agent to keep `[TBD: ...]` placeholders."
+      placeholder: |
+        - Accountable owners: leave as [TBD: ...]
+        - Numeric thresholds / frequencies: leave as [TBD: ...]
+        - Scope notes: workforce + non-human identities
+  - type: markdown
+    attributes:
+      value: |
+        ### Acceptance Criteria
+        - Follow [`.github/copilot-instructions.md`](../../.github/copilot-instructions.md), the matching files in [`.github/instructions/`](../../.github/instructions/), and [`.github/skills/cascade-principle/SKILL.md`](../../.github/skills/cascade-principle/SKILL.md).
+        - Assign next sequential zero-padded IDs (`IAM-POL-XX`, `IAM-CTL-XX`, `IAM-PRC-XX`) and include explicit upward `Traces to:` links.
+        - Do not invent internal committee names, vendor products, SLAs, or exact ISO/IEC 27001 / NIS2 / DORA / GDPR clause numbers.
+        - Update each touched tier's `README.md` index with relative links to the new documents.
+        - Complete the Pull Request template checklist before requesting review.
