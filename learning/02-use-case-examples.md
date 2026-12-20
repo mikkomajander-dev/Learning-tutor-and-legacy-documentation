@@ -1,6 +1,6 @@
 # Day-to-Day Use Case Examples (Copy-Paste Recipes)
 
-Practical recipes showing **which Copilot surface, agent, skill, and prompt** to use for the nine most common tasks (starting with the end-to-end Tier-1-First Sprint) in this IAM Governance repository.
+Practical recipes showing **which Copilot surface, agent, skill, and prompt** to use for the ten most common tasks (starting with the end-to-end Tier-1-First Sprint) in this IAM Governance repository.
 
 ## Quick Selector Table
 
@@ -15,6 +15,7 @@ Practical recipes showing **which Copilot surface, agent, skill, and prompt** to
 | 6. Prepare for external audit | VS Code — Chat | `/trace-audit` + `IAM Auditor` | Deep Reasoning |
 | 7. Delegate backlog via GitHub | GitHub.com — Issues & PRs | Cloud Agent + PR Review | Managed / Org Default |
 | 8. Stakeholder self-service Q&A | GitHub.com — Spaces | `IAM Governance Coach` Space | Fast (lookup) / Reasoning (synthesis) |
+| 9. Triage an audit remark or risk | VS Code + GitHub Issue | `/triage-audit-remark` → `IAM Architect` | Deep Reasoning |
 
 ---
 
@@ -180,3 +181,22 @@ Practical recipes showing **which Copilot surface, agent, skill, and prompt** to
   - *"Which open `[TBD: ...]` decisions still need approval from our executive governance body?"*  
     → Pulls directly from Tier 1's Open Decisions Register.
 - **Coach Tip:** Attach peer policy summaries/files (Data Governance, Information Classification) to the same Space so Copilot answers cross-domain questions in one place — and advise auditors/architects to pick a stronger reasoning model in the Space's dropdown for multi-document synthesis.
+
+---
+
+## Use Case 9: Triage & Remediate an Audit Remark or Risk Finding
+
+- **Goal:** Assess whether an internal/external audit remark, onsite inspection observation, or risk finding is valid, fix it at the **lowest appropriate tier** (preventing upward bloat into Tier 1), and assemble defensible closure or rebuttal evidence.
+- **Full process guide:** See [`03-audit-remark-and-risk-workflow.md`](./03-audit-remark-and-risk-workflow.md) for the complete regulator-ready lifecycle (including onsite inspection protocol).
+- **Setup:** VS Code → GitHub Copilot Chat (Deep-reasoning Gemini model) → run **`/triage-audit-remark`** (strictly read-only), then switch to **`IAM Architect`** only if a design/wording change is warranted.
+- **Copy-Paste Prompts:**
+  1. *Triage & evidence checklist (`/triage-audit-remark`, read-only):*
+     ```text
+     /triage-audit-remark Source: External Audit (Observation Period: 2026-01 to 2026-12). Remark: "<paste verbatim remark>". Check upward/downward from the relevant tier and list exact evidence needed for closure or rebuttal.
+     ```
+  2. *Remediate only the approved lowest tier (`IAM Architect`):*
+     ```text
+     Propose a Change Plan to address this validated audit finding at the lowest appropriate tier only. Do NOT modify governance/ unless the triage explicitly showed a Tier 1 gap. Preserve all upward Traces to: links.
+     ```
+- **What Happens:** Copilot returns one of 5 verdicts (`Not Valid — Already Covered`, `Not Valid — Out of Scope / Misinterpreted`, `Valid — Operating / Evidence Gap`, `Partially Valid — Ambiguity / Clarity Gap`, or `Valid — Design Gap`), cites exact repo files/IDs, recommends either an evidence-backed Management Rebuttal or a minimal tier-scoped Change Plan, and lists the defensible evidence artifacts needed.
+- **Coach Tip:** For heavily regulated onsite inspections, tag the exact Git commit shown to inspectors (`vX.Y-inspection-YYYY-MM-DD`) and pre-verify every `[TBD: verify clause/article]` in `controls/` with Legal/Compliance before submitting mappings.

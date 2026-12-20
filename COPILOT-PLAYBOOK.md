@@ -8,7 +8,7 @@ A concise day-to-day reference for running this 4-tier IAM Governance Model effi
 | --- | --- | --- | --- |
 | **Global Instructions** | `.github/copilot-instructions.md` | Always-on rules: 4-tier hierarchy, ID prefixes, RFC 2119, regulatory anchors, `references/` & `legacy/` boundaries, `[TBD: ...]` | VS Code Chat/Agent, Copilot PR Review, Cloud Agent |
 | **Path-Scoped Instructions** | `.github/instructions/*.instructions.md` | Tier-specific templates & PR gates via `applyTo:` globs (stacks with global rules) | VS Code Chat/Agent, Copilot PR Review, Cloud Agent |
-| **Agent Skills (`/slash`)** | `.github/skills/*/SKILL.md` | Repeatable workflows (`/draft-governance-principle`, `/cascade-principle`, `/trace-audit`, `/reconcile-legacy`) | VS Code Chat (Copilot harness), Copilot CLI, Cloud Agent |
+| **Agent Skills (`/slash`)** | `.github/skills/*/SKILL.md` | Repeatable workflows (`/draft-governance-principle`, `/cascade-principle`, `/trace-audit`, `/reconcile-legacy`, `/triage-audit-remark`) | VS Code Chat (Copilot harness), Copilot CLI, Cloud Agent |
 | **Custom Agents** | `.github/agents/*.agent.md` | Role-scoped personas with least-privilege `tools:` (`IAM Auditor` read-only vs. `IAM Architect`) | VS Code Agent dropdown, Copilot Cloud Agent |
 | **Collaboration Templates** | `.github/ISSUE_TEMPLATE/`, `.github/pull_request_template.md` | Structured work intake for teammates / Cloud Agent + PR quality gate checklist | GitHub.com Issues & Pull Requests |
 | **Copilot Space** | Configured on `github.com/copilot/spaces` | Shared, grounded Q&A hub for stakeholders without needing VS Code | GitHub.com Web (and IDE Spaces integration) |
@@ -89,4 +89,5 @@ When using company-enabled **Gemini** models through GitHub Copilot (no API keys
 ## Deeper Learning
 
 - [Developing and Maintaining the Framework](./learning/01-developing-and-maintaining-the-framework.md) — Phases 0–4 rollout, ongoing maintenance cadence, and tuning Copilot customizations safely
-- [Day-to-Day Use Case Examples](./learning/02-use-case-examples.md) — 9 copy-pasteable recipes across VS Code and GitHub.com
+- [Day-to-Day Use Case Examples](./learning/02-use-case-examples.md) — 10 copy-pasteable recipes across VS Code and GitHub.com
+- [Audit Remark & Risk Triage Workflow](./learning/03-audit-remark-and-risk-workflow.md) — Regulator-ready process for validity assessment, lowest-tier remediation, evidence gathering, and onsite inspections

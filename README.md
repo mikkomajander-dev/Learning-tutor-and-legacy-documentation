@@ -23,11 +23,11 @@ Each lower tier explicitly traces upward to its parent IDs (`Traces to: IAM-PRN-
 - [`legacy/`](./legacy/README.md) — Quarantined read-only as-is baseline of existing IAM documents
 - [`.github/copilot-instructions.md`](./.github/copilot-instructions.md) — Always-on repository instructions for GitHub Copilot
 - [`.github/instructions/`](./.github/instructions/) — Tier-specific path-scoped instructions (`applyTo:` globs) for VS Code and Copilot PR Review
-- [`.github/skills/`](./.github/skills/) — Reusable `/slash` workflow skills (`SKILL.md`) for drafting, cascading, tracing, and reconciling legacy docs
+- [`.github/skills/`](./.github/skills/) — Reusable `/slash` workflow skills (`SKILL.md`) for drafting, cascading, tracing, reconciling legacy docs, and triaging audit remarks
 - [`.github/agents/`](./.github/agents/) — Specialized custom agents (`IAM Auditor` read-only vs. `IAM Architect` authoring)
 - [`.github/ISSUE_TEMPLATE/`](./.github/ISSUE_TEMPLATE/) & [`.github/pull_request_template.md`](./.github/pull_request_template.md) — Structured GitHub.com Issue Forms and PR quality gate checklist
 - [`COPILOT-PLAYBOOK.md`](./COPILOT-PLAYBOOK.md) — Day-to-day operating playbook, Copilot Space setup, and Gemini model pairing guide
-- [`learning/`](./learning/README.md) — Framework development & maintenance guide, 9 copy-pasteable day-to-day use cases, and the [offline interactive HTML presentation](./learning/presentation.html)
+- [`learning/`](./learning/README.md) — Framework development guide, regulator-ready audit remark & risk workflow, 10 copy-pasteable use cases, and the [offline interactive HTML presentation](./learning/presentation.html)
 
 ## Copilot Mastery Roadmap
 
