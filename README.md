@@ -27,6 +27,7 @@ Each lower tier explicitly traces upward to its parent IDs (`Traces to: IAM-PRN-
 - [`.github/agents/`](./.github/agents/) — Specialized custom agents (`IAM Auditor` read-only vs. `IAM Architect` authoring)
 - [`.github/ISSUE_TEMPLATE/`](./.github/ISSUE_TEMPLATE/) & [`.github/pull_request_template.md`](./.github/pull_request_template.md) — Structured GitHub.com Issue Forms and PR quality gate checklist
 - [`COPILOT-PLAYBOOK.md`](./COPILOT-PLAYBOOK.md) — Day-to-day operating playbook, Copilot Space setup, and Gemini model pairing guide
+- [`learning/`](./learning/README.md) — Framework development & maintenance guide plus 8 copy-pasteable day-to-day use cases
 
 ## Copilot Mastery Roadmap
 

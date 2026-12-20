@@ -6,9 +6,9 @@ A concise day-to-day reference for running this 4-tier IAM Governance Model effi
 
 | Layer | Repository Location | Purpose | Where It Activates |
 | --- | --- | --- | --- |
-| **Global Instructions** | `.github/copilot-instructions.md` | Always-on rules: 4-tier hierarchy, ID prefixes, RFC 2119, regulatory anchors, `[TBD: ...]` | VS Code Chat/Agent, Copilot PR Review, Cloud Agent |
+| **Global Instructions** | `.github/copilot-instructions.md` | Always-on rules: 4-tier hierarchy, ID prefixes, RFC 2119, regulatory anchors, `references/` & `legacy/` boundaries, `[TBD: ...]` | VS Code Chat/Agent, Copilot PR Review, Cloud Agent |
 | **Path-Scoped Instructions** | `.github/instructions/*.instructions.md` | Tier-specific templates & PR gates via `applyTo:` globs (stacks with global rules) | VS Code Chat/Agent, Copilot PR Review, Cloud Agent |
-| **Agent Skills (`/slash`)** | `.github/skills/*/SKILL.md` | Repeatable step-by-step workflows (`/draft-governance-principle`, `/cascade-principle`, `/trace-audit`) | VS Code Chat (Copilot harness), Copilot CLI, Cloud Agent |
+| **Agent Skills (`/slash`)** | `.github/skills/*/SKILL.md` | Repeatable workflows (`/draft-governance-principle`, `/cascade-principle`, `/trace-audit`, `/reconcile-legacy`) | VS Code Chat (Copilot harness), Copilot CLI, Cloud Agent |
 | **Custom Agents** | `.github/agents/*.agent.md` | Role-scoped personas with least-privilege `tools:` (`IAM Auditor` read-only vs. `IAM Architect`) | VS Code Agent dropdown, Copilot Cloud Agent |
 | **Collaboration Templates** | `.github/ISSUE_TEMPLATE/`, `.github/pull_request_template.md` | Structured work intake for teammates / Cloud Agent + PR quality gate checklist | GitHub.com Issues & Pull Requests |
 | **Copilot Space** | Configured on `github.com/copilot/spaces` | Shared, grounded Q&A hub for stakeholders without needing VS Code | GitHub.com Web (and IDE Spaces integration) |
@@ -83,3 +83,10 @@ When using company-enabled **Gemini** models through GitHub Copilot (no API keys
 | `IAM Auditor` red-teaming, `/trace-audit`, regulatory blind-spot review | Deep-reasoning Gemini model | Better cross-tier synthesis and catching subtle semantic ambiguity |
 
 *(Tip: We intentionally left `model:` unset in `.github/agents/*.agent.md` for portability. At work, you can optionally pin specific org-approved Gemini model IDs via VS Code's autocomplete inside `.agent.md` frontmatter.)*
+
+---
+
+## Deeper Learning
+
+- [Developing and Maintaining the Framework](./learning/01-developing-and-maintaining-the-framework.md) — Phases 0–4 rollout, ongoing maintenance cadence, and tuning Copilot customizations safely
+- [Day-to-Day Use Case Examples](./learning/02-use-case-examples.md) — 8 copy-pasteable recipes across VS Code and GitHub.com
