@@ -28,6 +28,7 @@ Each lower tier explicitly traces upward to its parent IDs (`Traces to: IAM-PRN-
 - [`.github/ISSUE_TEMPLATE/`](./.github/ISSUE_TEMPLATE/) & [`.github/pull_request_template.md`](./.github/pull_request_template.md) — Structured GitHub.com Issue Forms and PR quality gate checklist
 - [`COPILOT-PLAYBOOK.md`](./COPILOT-PLAYBOOK.md) — Day-to-day operating playbook, Copilot Space setup, and Gemini model pairing guide
 - [`learning/`](./learning/README.md) — Framework development guide, regulator-ready audit remark & risk workflow, 10 copy-pasteable use cases, and the [offline interactive HTML presentation](./learning/presentation.html)
+- [`tests/poisoned-drafts.md`](./tests/poisoned-drafts.md) — Manual regression test suite (`PD-01`–`PD-06`) for validating `.github/` Copilot rules and model upgrades
 
 ## Copilot Mastery Roadmap
 
